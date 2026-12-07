@@ -137,7 +137,7 @@ def evolucao_peso(df, show_plot = False):
 
 def peso_alvo(df, show_plot = False, exclude_last = True):
     df = df.copy()
-    inicial = df[df['data']=='2026-11-17'].copy()
+    inicial = df[df['data']=='2026-12-02'].copy()
     peso_alvo = dict(zip(inicial['id'], round(inicial['peso'] * 0.85, 2)))
     df['alvo'] = df['id'].map(peso_alvo)
 
