@@ -2,32 +2,101 @@ name: Enviar análises diárias por e-mail
 
 on:
   schedule:
-    # 08:50 UTC = 05:50 (horário de Brasília)
-    - cron: '50 8 * * *'
+    # Dois disparos de reserva ANTES do horário desejado (05:50 BRT).
+    # O GitHub atrasa crons com frequência; chegar cedo absorve o atraso.
+    # 06:17 UTC = 03:17 BRT
+    - cron: '17 6 * * *'
+    # 07:47 UTC = 04:47 BRT
+    - cron: '47 7 * * *'
   workflow_dispatch:
+    inputs:
+      forcar:
+        description: 'Enviar mesmo que já tenha sido enviado hoje (e sem esperar 05:50)'
+        type: boolean
+        default: false
+
+# Garante que só uma execução rode por vez. A segunda só começa depois
+# que a primeira termina, então a checagem de "já enviado hoje" funciona.
+concurrency:
+  group: envio-analises-diarias
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   executar-analises:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
 
     env:
-      # Garante que date.today() no limpeza.py use o fuso do Brasil
+      # Faz date.today() no Python e o comando date usarem o fuso do Brasil
       TZ: America/Sao_Paulo
       EMAIL_REMETENTE: ${{ secrets.EMAIL_REMETENTE }}
       EMAIL_SENHA: ${{ secrets.EMAIL_SENHA }}
       EMAIL_DESTINATARIOS: ${{ secrets.EMAIL_DESTINATARIOS }}
+      GH_TOKEN: ${{ github.token }}
+      HORA_ENVIO: '05:50'
 
     steps:
+      - name: Verificar se já foi enviado hoje
+        id: checar
+        run: |
+          if [ "${{ inputs.forcar }}" = "true" ]; then
+            echo "Execução forçada: ignorando checagem."
+            echo "enviar=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Início do dia de hoje (horário de Brasília) em UTC
+          inicio=$(date -u -d "today 00:00" +%Y-%m-%dT%H:%M:%SZ)
+
+          ja_enviado=$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow "$GITHUB_WORKFLOW" \
+            --status success \
+            --limit 30 \
+            --json databaseId,createdAt \
+            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID}) | select(.createdAt >= \"$inicio\")] | length")
+
+          echo "Execuções bem-sucedidas hoje (excluindo esta): $ja_enviado"
+
+          if [ "${ja_enviado:-0}" -gt 0 ]; then
+            echo "Já enviado hoje. Pulando."
+            echo "enviar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enviar=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Aguardar horário de envio
+        if: steps.checar.outputs.enviar == 'true' && inputs.forcar != true
+        run: |
+          alvo=$(date -d "today $HORA_ENVIO" +%s)
+          agora=$(date +%s)
+          if [ "$alvo" -gt "$agora" ]; then
+            espera=$((alvo - agora))
+            echo "Aguardando ${espera}s até $HORA_ENVIO (horário de Brasília)..."
+            sleep "$espera"
+          else
+            echo "Já passou de $HORA_ENVIO; enviando imediatamente."
+          fi
+
       - name: Baixar código do repositório
+        if: steps.checar.outputs.enviar == 'true'
         uses: actions/checkout@v4
 
       - name: Configurar Python
+        if: steps.checar.outputs.enviar == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
       - name: Instalar dependências
+        if: steps.checar.outputs.enviar == 'true'
         run: pip install -r requirements.txt
 
       - name: Gerar análises e enviar e-mail
+        if: steps.checar.outputs.enviar == 'true'
         run: python main.py
