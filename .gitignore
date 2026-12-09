@@ -4,4 +4,4 @@ __pycache__/
 
 results/
 
-atualizacoes.xlsx
+*.xlsx
