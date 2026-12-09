@@ -6,7 +6,9 @@ def clean_sheet():
     ID_DA_PLANILHA = '1m1PifIJZ2mVyv-Aqw6ntu8zyivUMqOhOP3lAV7WFuwQ'
     url_csv = f'https://docs.google.com/spreadsheets/d/{ID_DA_PLANILHA}/export?format=csv'
 
-    df = pd.read_csv(url_csv)
+    df_forms = pd.read_csv(url_csv)
+    df_update = pd.read_excel('update.xlsx')
+    df = pd.concat([df_forms, df_update], ignore_index=True)
 
     # 1. Seleção e renomeação
     df = df[[
@@ -58,4 +60,4 @@ def clean_sheet():
 if __name__ == '__main__':
     df_res = clean_sheet()
     print(f'Dados processados com sucesso! Total de linhas: {len(df_res)}')
-    print(df_res.head(20))
+    print(df_res[df_res['data']=='2026-11-27'])
