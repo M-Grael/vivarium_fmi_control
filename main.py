@@ -12,7 +12,7 @@ print(df.info())
 
 estabilidade_de_peso(df, show_plot=False)
 evolucao_peso(df, show_plot=False)
-peso_alvo(df, show_plot=False)
+peso_alvo(df, show_plot=False, exclude_last=False)
 exportar_excel(df)
 
 enviar_relatorio()
