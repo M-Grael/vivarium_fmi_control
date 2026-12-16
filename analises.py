@@ -224,11 +224,70 @@ def exportar_excel(df):
 
     pivot.to_excel(join(PATH_RESULTS, 'pesos.xlsx'), index=False)
 
-
     return pivot
+
+def individual(df, n, last=7, show_plot=False):
+    df = df.copy()
+    df = df.dropna()
+
+
+    df['data'] = pd.to_datetime(df['data'])
+    df = df.dropna(subset='peso')
+
+    df = df.sort_values(by=['id', 'data']).reset_index(drop=True)
+    df = df.groupby('id').tail(7).reset_index(drop=True)
+    df['session_i'] = df.groupby('id').cumcount() + 1
+
+    data_min = df['data'].min()
+    data_max = df['data'].max()
+
+    peso_max = __roundup(df['peso'].max())
+    peso_min = __rounddown(df['peso'].min())
+
+    fig, ax = plt.subplots(1, 1, figsize=(6, 6))
+
+    df_rato = df[df['id'] == n].copy()
+    ax.scatter(df_rato['session_i'], df_rato['peso'], color='black', marker='s')
+    ax.plot(df_rato['session_i'], df_rato['peso'], color='black', linewidth=1)
+
+    sessions_nan = df_rato.loc[df_rato['peso'].isna(), 'session_i']
+    for nan in sessions_nan:
+        ax.text(nan, 1, '?')
+
+    n_rato = f'rato n°{n}' 
+    ax.text(0.5, 1, n_rato, va='top', ha='center', transform=ax.transAxes)
+
+    ax.set_ylim(peso_min, peso_max)
+    ax.set_xlim(0.5, 7.5)
+
+
+    dias = pd.to_datetime(df_rato['data']).dt.strftime('%d')
+    ax.set_xticks(range(1, 8))
+    ax.set_xticklabels(dias)
+    ax.set_xlabel('Dia')
+
+
+    ax.axhline(1, ls='--', color='gray')
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    
+    fig.supylabel('Peso (g)')
+    fig.tight_layout()
+    
+    makedirs(PATH_RESULTS, exist_ok=True)
+    plt.savefig(join(PATH_RESULTS, 'peso_alvo.png'), dpi=400)    
+    
+    if show_plot:
+        plt.show()
+
+    plt.close()
+
+
 
 if __name__ == '__main__':
     from limpeza import clean_sheet
     df = clean_sheet()
     evolucao_peso(df, show_plot=True)
     peso_alvo(df, show_plot=True, exclude_last=False)
+    individual(df, n = 15, show_plot=True)
