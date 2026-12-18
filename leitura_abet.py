@@ -275,7 +275,6 @@ def ler_pasta_abet(pasta: str | Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 
 
 if __name__ == "__main__":
-    import sys
 
     pasta_entrada = Path(r"C:\Users\mggra\Dropbox")
     sessoes, eventos, arrays = ler_pasta_abet(pasta_entrada)
@@ -287,5 +286,3 @@ if __name__ == "__main__":
     print(arrays.head(10))
 
     print(sessoes['Animal ID'].unique())
-    
-   
