@@ -288,6 +288,7 @@ def individual(df, n, last=7, show_plot=False):
 if __name__ == '__main__':
     from limpeza import clean_sheet
     df = clean_sheet()
+    estabilidade_de_peso(df, show_plot=True)
     evolucao_peso(df, show_plot=True)
     peso_alvo(df, show_plot=True, exclude_last=False)
     individual(df, n = 15, show_plot=True)

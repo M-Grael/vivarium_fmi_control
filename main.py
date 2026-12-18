@@ -2,7 +2,7 @@ import matplotlib
 matplotlib.use('Agg')
 
 from limpeza import clean_sheet
-from analises import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
+from analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
 from enviar_email import enviar_relatorio
 
 df = clean_sheet()
