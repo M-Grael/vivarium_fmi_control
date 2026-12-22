@@ -276,7 +276,7 @@ def individual(df, n, last=7, show_plot=False):
     fig.tight_layout()
     
     makedirs(PATH_RESULTS, exist_ok=True)
-    plt.savefig(join(PATH_RESULTS, 'peso_alvo.png'), dpi=400)    
+    plt.savefig(join(PATH_RESULTS, 'peso_individual.png'), dpi=400)    
     
     if show_plot:
         plt.show()
