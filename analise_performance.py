@@ -19,8 +19,11 @@ def last_five_sessions_ind(df):
                 df_plot = df_ind[df_ind['fmi_requirement'] ==  requirement].copy()
                 ax.plot(df_plot['session_i'], df_plot[measures[i]], c='black')
                 ax.scatter(df_plot['session_i'], df_plot[measures[i]], c = 'black', marker='s')
-
                 ax.text(df_plot['session_i'].mean(), 1, str(requirement), transform=ax.get_xaxis_transform(), va='center', ha='center')
+                for x, y in zip(df_plot['session_i'], df_plot[measures[i]]):
+                    label = f'{y:.2f}' if measures[i] == 'efficiency' else f'{int(y)}'
+                    ax.annotate(label, xy=(x, y), xytext=(0, -6), textcoords='offset points',
+                                ha='center', va='top', fontsize=8)
 
                 session_max = df_plot['session_i'].max()
                 if session_max < 5:
@@ -34,9 +37,12 @@ def last_five_sessions_ind(df):
                 else:
                     ax.set_ylim(0, 1)
             else:
-                ax.set_ylim(200, 350)
+                ax.set_ylim(0, 350)
 
             ax.set_xlim(0.5, 5.5)
+            if i == 0:
+                ax.text(1, 1, f'rat nº {subject}', transform=ax.transAxes, ha='right', va='top')
+
             ax.spines['top'].set_visible(False)
             ax.spines['right'].set_visible(False)
 
