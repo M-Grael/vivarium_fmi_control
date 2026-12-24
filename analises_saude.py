@@ -2,10 +2,11 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import math
-from os import makedirs
-from os.path import join
+from pathlib import Path
+OUTPUT_PATH = Path(r'results\health_report')
+OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
-PATH_RESULTS = 'results'
+
 
 def __roundup(x):
     return int(math.ceil(x / 50)) * 50
@@ -73,8 +74,7 @@ def estabilidade_de_peso(df, show_plot = False):
 
     fig.tight_layout()
 
-    makedirs(PATH_RESULTS, exist_ok=True)
-    plt.savefig(join(PATH_RESULTS, 'diferca_estabilidade.png'), dpi=400)
+    plt.savefig(OUTPUT_PATH / 'diferenca_estabilidade.png', dpi=400)
     
     if show_plot:
         plt.show()
@@ -128,8 +128,7 @@ def evolucao_peso(df, show_plot = False):
     fig.suptitle(f'Peso em gramas das últimas 7 pesagens\n\n{data_min.day}/{data_min.month}/{data_min.year} — {data_max.day}/{data_max.month}/{data_max.year}')
     fig.tight_layout()
     
-    makedirs(PATH_RESULTS, exist_ok=True)
-    plt.savefig(join(PATH_RESULTS, 'ultimas_sete_pesagens.png'), dpi=400)    
+    plt.savefig(OUTPUT_PATH / 'ultimas_sete_pesagens.png', dpi=400)    
 
     if show_plot:
         plt.show()
@@ -198,8 +197,7 @@ def peso_alvo(df, show_plot = False, exclude_last = True):
     fig.supylabel('Peso relativo ao alvo (peso / peso alvo)')
     fig.tight_layout()
     
-    makedirs(PATH_RESULTS, exist_ok=True)
-    plt.savefig(join(PATH_RESULTS, 'peso_alvo.png'), dpi=400)    
+    plt.savefig(OUTPUT_PATH / 'peso_alvo.png', dpi=400)    
     
     if show_plot:
         plt.show()
@@ -222,7 +220,7 @@ def exportar_excel(df):
         for column in pivot.columns
     ]
 
-    pivot.to_excel(join(PATH_RESULTS, 'pesos.xlsx'), index=False)
+    pivot.to_excel(OUTPUT_PATH / 'pesos.xlsx', index=False)
 
     return pivot
 
@@ -235,11 +233,8 @@ def individual(df, n, last=7, show_plot=False):
     df = df.dropna(subset='peso')
 
     df = df.sort_values(by=['id', 'data']).reset_index(drop=True)
-    df = df.groupby('id').tail(7).reset_index(drop=True)
+    df = df.groupby('id').tail(last).reset_index(drop=True)
     df['session_i'] = df.groupby('id').cumcount() + 1
-
-    data_min = df['data'].min()
-    data_max = df['data'].max()
 
     peso_max = __roundup(df['peso'].max())
     peso_min = __rounddown(df['peso'].min())
@@ -275,8 +270,7 @@ def individual(df, n, last=7, show_plot=False):
     fig.supylabel('Peso (g)')
     fig.tight_layout()
     
-    makedirs(PATH_RESULTS, exist_ok=True)
-    plt.savefig(join(PATH_RESULTS, 'peso_individual.png'), dpi=400)    
+    plt.savefig(OUTPUT_PATH / 'peso_individual.png', dpi=400)    
     
     if show_plot:
         plt.show()
