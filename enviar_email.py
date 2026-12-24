@@ -4,10 +4,10 @@ from datetime import date
 from email.message import EmailMessage
 from pathlib import Path
 
-PATH_RESULTS = Path('results')
+PATH_RESULTS = Path(r'results\health_report')
 
 ARQUIVOS = [
-    'diferca_estabilidade.png',
+    'diferenca_estabilidade.png',
     'ultimas_sete_pesagens.png',
     'peso_alvo.png',
     'pesos.xlsx',
