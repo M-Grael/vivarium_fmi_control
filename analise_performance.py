@@ -28,7 +28,6 @@ def mean_arrays(df):
     })
     return df
 
-
 def last_five_sessions_ind(df, distribution_values=True):
     OUTPUT_PATH = Path('results') / 'individual_performance'
     OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
@@ -95,13 +94,11 @@ def last_five_sessions_ind(df, distribution_values=True):
         fig.savefig(OUTPUT_PATH / f'{subject}.png')
         plt.close(fig)
 
-
 if __name__ == '__main__':
     from leitura_abet import ler_abet_folder
     folder_path = Path(r"C:\Users\mggra\Dropbox")
     dfs = ler_abet_folder(folder_path)
     df = mean_arrays(dfs['arrays'])
-    print(df)
     df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
                      'correct_trials', 'irt_mean', 'latency_mean',
                      'irt_sem', 'latency_sem', 'irt_median', 'latency_median']].drop_duplicates()
