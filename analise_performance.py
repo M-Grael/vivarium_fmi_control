@@ -1,8 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
-import pymc as pm
-import arviz as az
+
 
 
 def percentile(n):
@@ -134,6 +133,9 @@ def last_five_sessions_ind(df, distribution_values=True):
 
 
 def temporal_regulation_draft(irts, T):
+    import pymc as pm
+    import arviz as az
+
     with pm.Model() as model:
         # Priors interpretáveis (média centrada em T e desvio padrão positivo)
         mu = pm.TruncatedNormal("mu", mu=T, sigma=T * 0.5, lower=0.0)
