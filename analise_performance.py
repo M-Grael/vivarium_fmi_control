@@ -4,20 +4,37 @@ from pathlib import Path
 import pymc as pm
 import arviz as az
 
+
+def percentile(n):
+    def percentile_(x):
+        return x.quantile(n)
+    percentile_.__name__ = 'percentile_{:02.0f}'.format(n*100)
+    return percentile_
+
+
+
 def mean_arrays(df):
     arrays_group_df = df.groupby(['sid', 'array'])['valor_s'].agg(
-        mean='mean', sem='sem', median='median'
+        mean='mean', sem='sem', median='median', q25=percentile(0.25),
+        q75=percentile(0.75),
     ).reset_index()
 
     arrays_mean = arrays_group_df.pivot_table(columns='array', index='sid', values='mean')
     arrays_sem = arrays_group_df.pivot_table(columns='array', index='sid', values='sem')
     arrays_median = arrays_group_df.pivot_table(columns='array', index='sid', values='median')
+    arrays_q25 = arrays_group_df.pivot_table(columns='array', index='sid', values='q25')
+    arrays_q75 = arrays_group_df.pivot_table(columns='array', index='sid', values='q75')
 
     arrays_sem = arrays_sem.rename(columns=lambda column: f'{column}_sem')
     arrays_median = arrays_median.rename(columns=lambda column: f'{column}_median')
+    arrays_q25 = arrays_q25.rename(columns=lambda column: f'{column}_q25')
+    arrays_q75 = arrays_q75.rename(columns=lambda column: f'{column}_q75')
 
     arrays_pivot = pd.merge(arrays_mean, arrays_sem, on='sid')
     arrays_pivot = pd.merge(arrays_pivot, arrays_median, on='sid')
+    arrays_pivot = pd.merge(arrays_pivot, arrays_q25, on='sid')
+    arrays_pivot = pd.merge(arrays_pivot, arrays_q75, on='sid')
+
 
     df = pd.merge(df, arrays_pivot, on='sid')
     df = df.rename(columns={
@@ -27,6 +44,10 @@ def mean_arrays(df):
         'Latency_Array_sem': 'latency_sem',
         'IRT_Array_median': 'irt_median',
         'Latency_Array_median': 'latency_median',
+        'IRT_Array_q25': 'irt_q25',
+        'Latency_Array_q25': 'latency_q25',
+        'IRT_Array_q75': 'irt_q75',
+        'Latency_Array_q75': 'latency_q75',
     })
     return df
 
@@ -39,6 +60,8 @@ def last_five_sessions_ind(df, distribution_values=True):
         if distribution_values
         else ['irt_mean', 'latency_mean', 'efficiency']
     )
+
+    iqr = ['irt_q25', 'irt_q75', 'latency_q25', 'latency_q75']
 
     for subject in df['subject'].unique():
         df_ind = (
@@ -56,11 +79,24 @@ def last_five_sessions_ind(df, distribution_values=True):
         for i, ax in enumerate(axes):
             for requirement in df_ind['fmi_requirement'].unique():
                 df_plot = df_ind[df_ind['fmi_requirement'] == requirement].copy()
-                if not distribution_values and i in (0, 1):
+                if i in (0, 1) and not distribution_values:
                     sem_column = 'irt_sem' if i == 0 else 'latency_sem'
                     ax.errorbar(df_plot['session_i'], df_plot[measures[i]],
                                 yerr=df_plot[sem_column], fmt='s-',
                                 ecolor='black', color='black', capsize=3)
+                elif i in (0, 1) and distribution_values:
+                    iqr_plot = iqr[:2] if i == 0 else iqr[2:]
+                    pad = 0.2
+                    x = df_plot['session_i'].to_numpy()
+                    y_low = df_plot[iqr_plot[0]].to_numpy()
+                    y_high = df_plot[iqr_plot[1]].to_numpy()
+
+                    x_fill = [x[0] - pad, *x, x[-1] + pad]
+                    y_low_fill = [y_low[0], *y_low, y_low[-1]]
+                    y_high_fill = [y_high[0], *y_high, y_high[-1]]
+
+                    ax.fill_between(x_fill, y_low_fill, y_high_fill, alpha=0.2, color='gray')
+                    ax.plot(df_plot['session_i'], df_plot[measures[i]], color='black', marker='s')
                 else:
                     ax.plot(df_plot['session_i'], df_plot[measures[i]], color='black', marker='s')
 
@@ -129,7 +165,8 @@ if __name__ == '__main__':
     df = mean_arrays(dfs['arrays'])
     df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
                      'correct_trials', 'irt_mean', 'latency_mean',
-                     'irt_sem', 'latency_sem', 'irt_median', 'latency_median']].drop_duplicates()
+                     'irt_sem', 'latency_sem', 'irt_median', 'latency_median',
+                     'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75',]].drop_duplicates()
 
     last_five_sessions_ind(df_session, distribution_values=True)
 
