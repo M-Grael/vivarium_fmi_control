@@ -111,6 +111,8 @@ def last_five_sessions_ind(df, distribution_values=True):
 
             if i == 2:
                 ax.set_ylim(0, 1)
+            elif i == 1:
+                ax.set_ylim(0, 2)
             else:
                 ax.set_ylim(0, 6)
 
@@ -218,6 +220,7 @@ def cumulative_rewards(df):
             ax.set_xticks([0, 3600])
             ax.set_xticklabels(['0', '60'])
             ax.set_xlabel('Time (min)')
+            ax.set_ylabel('Cumulative Frequency')
 
             ax.spines['top'].set_visible(False)
             ax.spines['right'].set_visible(False)
@@ -227,8 +230,6 @@ def cumulative_rewards(df):
 
             fmi_requirement = df_plot['fmi_requirement'].values[0]
             ax.text(1, 0, f'FMI {fmi_requirement}s', transform=ax.transAxes, va='bottom', ha='right')
-            fig.suptitle(f'rat nº {subject} - session {session}')
-            fig.supylabel('Cumulative Frequency')
         
             fig.legend(
                 loc='lower center',
@@ -273,6 +274,7 @@ def cumulative_rewards(df):
                 ax.spines[spine].set_visible(False)
 
 
+            fig.suptitle(f'rat nº {subject} - session {session}')
             fig.tight_layout(rect=[0, 0.06, 1, 0.95])
             fig.savefig(fig_path)
             plt.close(fig)
@@ -287,7 +289,7 @@ if __name__ == '__main__':
                      'irt_sem', 'latency_sem', 'irt_median', 'latency_median',
                      'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75',]].drop_duplicates()
 
-    # last_five_sessions_ind(df_session, distribution_values=True)
+    last_five_sessions_ind(df_session, distribution_values=True)
 
     cumulative_rewards(df)
 
