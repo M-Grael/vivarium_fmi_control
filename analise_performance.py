@@ -169,7 +169,7 @@ def cumulative_rewards(df):
     df_irt['cumulative_eficiency'] = df_irt['cumulative_reward'] / df_irt['cumulative_trials']
 
     # filtro
-    df_irt = df_irt[['sid', 'subject', 'session', 'fmi_requirement', 'tempo_s',
+    df_irt = df_irt[['sid', 'subject', 'session', 'fmi_requirement', 'valor_s', 'tempo_s',
                      'cumulative_reward', 'cumulative_trials', 'cumulative_eficiency']].copy()
 
     for subject in df_irt['subject'].unique():
@@ -183,8 +183,9 @@ def cumulative_rewards(df):
                 continue
 
             df_plot = df_subject[df_subject['session'] == session].copy()
-            fig, ax = plt.subplots(1, 1, figsize=(6, 4))
-            
+            fig, axes = plt.subplots(1, 2, figsize=(6, 4), width_ratios=[4, 1])
+
+            ax = axes[0]
             ax.plot(df_plot['tempo_s'], df_plot['cumulative_reward'],
                     color='black', linewidth=2, label='rewards')
 
@@ -235,6 +236,42 @@ def cumulative_rewards(df):
                 frameon=False,
                 bbox_to_anchor=(0.5, 0.01)
             )
+
+            ax = axes[1]
+            
+            ax.boxplot(
+                df_plot['valor_s'],
+                boxprops={'color': 'black'},
+                medianprops={'color': 'black'},
+                whiskerprops={'color': 'black'},
+                capprops={'color': 'black'},
+                flierprops={'markeredgecolor': 'black'},
+            )
+
+            median_value = df_plot['valor_s'].median()
+            ax.annotate(
+                f'{median_value:.2f}',   
+                xy=(1, median_value),
+                xytext=(6, 0),         
+                textcoords='offset points',
+                ha='left',            
+                va='center',
+                color='black',
+                fontsize=9
+            )
+
+            max_irt = df_plot['valor_s'].max()
+            if max_irt <= 10: ax.set_ylim(0, 10)
+            else: ax.set_ylim(0, max_irt + 0.5)
+            
+            ax.set_ylabel('IRT distribution (s)')
+            ax.set_xticks([])
+            ax.set_xticklabels([])
+
+
+            for spine in ['top', 'right', 'bottom']:
+                ax.spines[spine].set_visible(False)
+
 
             fig.tight_layout(rect=[0, 0.06, 1, 0.95])
             fig.savefig(fig_path)
