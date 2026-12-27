@@ -155,15 +155,12 @@ def temporal_regulation_draft(irts, T):
 
     return model, idata
     
-def cumulative_rewards(df, n_session=None):
-    from random import choice
-    random_n = choice(list(range(19)))
-
+def cumulative_rewards(df):
     OUTPUT_PATH = Path('results') / 'cumulative_perfomance'
     OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
     df = df[['sid', 'subject', 'session', 'fmi_requirement',
              'array', 'indice', 'valor_s', 'tempo_s']].copy()
-    df_irt = df[df['array'] == 'IRT_Array']
+    df_irt = df[df['array'] == 'IRT_Array'].copy()
 
     df_irt = df_irt.sort_values(['sid', 'subject', 'session', 'indice']).reset_index(drop=True)
     df_irt['correct'] = np.where(df_irt['valor_s'] > df_irt['fmi_requirement'], 1, 0)
@@ -171,74 +168,77 @@ def cumulative_rewards(df, n_session=None):
     df_irt['cumulative_trials'] = df_irt.groupby('sid')['correct'].cumcount() + 1
     df_irt['cumulative_eficiency'] = df_irt['cumulative_reward'] / df_irt['cumulative_trials']
 
-    #filtro
+    # filtro
     df_irt = df_irt[['sid', 'subject', 'session', 'fmi_requirement', 'tempo_s',
                      'cumulative_reward', 'cumulative_trials', 'cumulative_eficiency']].copy()
 
-    if n_session is not None:
-        df_irt = df_irt[df_irt['session'] == n_session]
-    else:
-        ultima_sessao = df_irt.groupby('subject')['session'].transform('max')
-        df_irt = df_irt[df_irt['session'] == ultima_sessao]
-
     for subject in df_irt['subject'].unique():
-        df_plot = df_irt[df_irt['subject'] == subject].copy()
-        fig, ax = plt.subplots(1, 1, figsize=(6, 4))
+        subject_dir = OUTPUT_PATH / f'{subject}_subject'
+        subject_dir.mkdir(parents=True, exist_ok=True)
+        df_subject = df_irt[df_irt['subject'] == subject]
+
+        for session in df_subject['session'].unique():
+            fig_path = subject_dir / f'subj_{subject}_session_{session}.png'
+            if fig_path.exists():
+                continue
+
+            df_plot = df_subject[df_subject['session'] == session].copy()
+            fig, ax = plt.subplots(1, 1, figsize=(6, 4))
+            
+            ax.plot(df_plot['tempo_s'], df_plot['cumulative_reward'],
+                    color='black', linewidth=2, label='rewards')
+
+            ax.plot(df_plot['tempo_s'], df_plot['cumulative_trials'],
+                    color='gray', linewidth=1, ls='-', label='trials')
+
+            ax_efficiency = ax.twinx()
+            ax_efficiency.plot(df_plot['tempo_s'], df_plot['cumulative_eficiency'],
+                               color='gray', linewidth=1, ls='--', label='efficiency')
+            
+            ax_efficiency.set_ylim(0, 1)
+
+            last_x = df_plot['tempo_s'].iloc[-1]
+            last_y = df_plot['cumulative_eficiency'].iloc[-1]
+
+            # Anotação logo acima da linha
+            ax_efficiency.annotate(
+                f'{last_y:.2f}',   
+                xy=(last_x, last_y),
+                xytext=(0, 6),         
+                textcoords='offset points',
+                ha='right',            
+                va='bottom',
+                color='gray',
+                fontsize=9
+            )
+            ax.set_ylim(0, 300)
+            
+            ax.set_xlim(0, 3600)
+            ax.set_xticks([0, 3600])
+            ax.set_xticklabels(['0', '60'])
+            ax.set_xlabel('Time (min)')
+
+            ax.spines['top'].set_visible(False)
+            ax.spines['right'].set_visible(False)
+            ax_efficiency.spines['top'].set_visible(False)
+            ax_efficiency.spines['right'].set_visible(False)
+            ax_efficiency.set_yticks([])
+
+            fmi_requirement = df_plot['fmi_requirement'].values[0]
+            ax.text(1, 0, f'FMI {fmi_requirement}s', transform=ax.transAxes, va='bottom', ha='right')
+            fig.suptitle(f'rat nº {subject} - session {session}')
+            fig.supylabel('Cumulative Frequency')
         
-        ax.plot(df_plot['tempo_s'], df_plot['cumulative_reward'],
-                color='black', linewidth=2, label='rewards')
+            fig.legend(
+                loc='lower center',
+                ncols=3,
+                frameon=False,
+                bbox_to_anchor=(0.5, 0.01)
+            )
 
-        ax.plot(df_plot['tempo_s'], df_plot['cumulative_trials'],
-                color='gray', linewidth=1, ls='-', label='trials')
-
-        ax_efficiency = ax.twinx()
-        ax_efficiency.plot(df_plot['tempo_s'], df_plot['cumulative_eficiency'],
-                           color='gray', linewidth=1, ls='--', label='efficiency')
-        
-        ax_efficiency.set_ylim(0, 1)
-
-        last_x = df_plot['tempo_s'].iloc[-1]
-        last_y = df_plot['cumulative_eficiency'].iloc[-1]
-
-        # Anotação logo acima da linha
-        ax_efficiency.annotate(
-            f'{last_y:.2f}',   
-            xy=(last_x, last_y),
-            xytext=(0, 6),         
-            textcoords='offset points',
-            ha='right',            
-            va='bottom',
-            color='gray',
-            fontsize=9
-        )
-        ax.set_ylim(0, 300)
-        
-        ax.set_xlim(0, 3600)
-        ax.set_xticks([0, 3600])
-        ax.set_xticklabels(['0', '60'])
-        ax.set_xlabel('Time (min)')
-
-        ax.spines['top'].set_visible(False)
-        ax.spines['right'].set_visible(False)
-        ax_efficiency.spines['top'].set_visible(False)
-        ax_efficiency.spines['right'].set_visible(False)
-        ax_efficiency.set_yticks([])
-
-        fmi_requirement = df_plot['fmi_requirement'].values[0]
-        ax.text(1, 0, f'FMI {fmi_requirement}s', transform=ax.transAxes, va='bottom', ha='right')
-        fig.suptitle(f'rat nº {subject}')
-        fig.supylabel('Cumulative Frequency')
-    
-        fig.legend(
-            loc='lower center',
-            ncols=3,
-            frameon=False,
-            bbox_to_anchor=(0.5, 0.01)
-        )
-
-        fig.tight_layout(rect=[0, 0.06, 1, 0.95])
-        fig.savefig(OUTPUT_PATH / f'{subject}.png')
-        plt.close(fig)
+            fig.tight_layout(rect=[0, 0.06, 1, 0.95])
+            fig.savefig(fig_path)
+            plt.close(fig)
     
 if __name__ == '__main__':
     from leitura_abet import ler_abet_folder
