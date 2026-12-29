@@ -1,5 +1,5 @@
 # Ambientes virtuais e cache
 .venv/
 __pycache__/
-
+.env
 results/

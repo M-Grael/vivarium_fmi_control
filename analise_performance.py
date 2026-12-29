@@ -281,19 +281,34 @@ def cumulative_rewards(df):
     
 if __name__ == '__main__':
     from leitura_abet import ler_abet_folder
-    folder_path = Path(r"C:\Users\mggra\Dropbox")
+    import os
+
+    folder_path = Path(os.environ.get('DROPBOX'))
+    print('Lendo folder do Dropbox...')
+    print()
+
     dfs = ler_abet_folder(folder_path)
+    print('Leitura completa. Ajeitando Dataframe')
+    print()
+
     df = mean_arrays(dfs['arrays'])
     df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
                      'correct_trials', 'irt_mean', 'latency_mean',
                      'irt_sem', 'latency_sem', 'irt_median', 'latency_median',
                      'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75',]].drop_duplicates()
 
+    print('Criando graficos de performances individuais para as últimas 5 sessões')
+    print()
     last_five_sessions_ind(df_session, distribution_values=True)
 
+    print('Criando graficos individuais de frequência acumalada')
+    print()
     cumulative_rewards(df)
 
-    gamma_df = df[df['fmi_requirement'] == 2]
-    filter_df = gamma_df[['sid', 'array', 'valor_s']]
-    filter_df = gamma_df[(gamma_df['sid'] == 53) & (gamma_df['array'] == 'IRT_Array')]
+    print('Rotina Concluída!')
+
+
+    # gamma_df = df[df['fmi_requirement'] == 2]
+    # filter_df = gamma_df[['sid', 'array', 'valor_s']]
+    # filter_df = gamma_df[(gamma_df['sid'] == 53) & (gamma_df['array'] == 'IRT_Array')]
     # temporal_regulation_draft(filter_df['valor_s'].to_list(), 2)
