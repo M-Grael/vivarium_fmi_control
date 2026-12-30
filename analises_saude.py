@@ -3,10 +3,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 import math
 from pathlib import Path
-OUTPUT_PATH = Path(r'results\health_report')
-OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
+import os
 
+OUTPUT_LOCAL = Path(os.environ.get('OUTPUT_LOCAL')) / 'health_control'
+OUTPUT_DRIVE = Path(os.environ.get('OUTPUT_DRIVE')) / 'health_control'
+OUTPUTS_PATHS = [OUTPUT_LOCAL, OUTPUT_DRIVE]
 
+for OUTPUT_PATH in OUTPUTS_PATHS:
+    OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
 def __roundup(x):
     return int(math.ceil(x / 50)) * 50
@@ -73,8 +77,8 @@ def estabilidade_de_peso(df, show_plot = False):
     fig.supxlabel('Data da pesagem')
 
     fig.tight_layout()
-
-    plt.savefig(OUTPUT_PATH / 'diferenca_estabilidade.png', dpi=400)
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        plt.savefig(OUTPUT_PATH / 'diferenca_estabilidade.png', dpi=400)
     
     if show_plot:
         plt.show()
@@ -127,8 +131,8 @@ def evolucao_peso(df, show_plot = False):
 
     fig.suptitle(f'Peso em gramas das últimas 7 pesagens\n\n{data_min.day}/{data_min.month}/{data_min.year} — {data_max.day}/{data_max.month}/{data_max.year}')
     fig.tight_layout()
-    
-    plt.savefig(OUTPUT_PATH / 'ultimas_sete_pesagens.png', dpi=400)    
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        plt.savefig(OUTPUT_PATH / 'ultimas_sete_pesagens.png', dpi=400)    
 
     if show_plot:
         plt.show()
@@ -196,8 +200,8 @@ def peso_alvo(df, show_plot = False, exclude_last = True):
     
     fig.supylabel('Peso relativo ao alvo (peso / peso alvo)')
     fig.tight_layout()
-    
-    plt.savefig(OUTPUT_PATH / 'peso_alvo.png', dpi=400)    
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        plt.savefig(OUTPUT_PATH / 'peso_alvo.png', dpi=400)    
     
     if show_plot:
         plt.show()
@@ -219,8 +223,8 @@ def exportar_excel(df):
         'id' if column == 'id' else pd.Timestamp(column).strftime('%d/%m')
         for column in pivot.columns
     ]
-
-    pivot.to_excel(OUTPUT_PATH / 'pesos.xlsx', index=False)
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        pivot.to_excel(OUTPUT_PATH / 'pesos.xlsx', index=False)
 
     return pivot
 
@@ -269,8 +273,8 @@ def individual(df, n, last=7, show_plot=False):
     
     fig.supylabel('Peso (g)')
     fig.tight_layout()
-    
-    plt.savefig(OUTPUT_PATH / 'peso_individual.png', dpi=400)    
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        plt.savefig(OUTPUT_PATH / 'peso_individual.png', dpi=400)    
     
     if show_plot:
         plt.show()
