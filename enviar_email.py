@@ -14,14 +14,26 @@ ARQUIVOS = [
 ]
 
 def enviar_relatorio():
-    remetente = os.environ['EMAIL_REMETENTE']
-    senha = os.environ['EMAIL_SENHA']
-    # Lista de e-mails separados por vírgula no Secret do GitHub
+    import os
+    from dotenv import load_dotenv
+
+    load_dotenv(override=True)
+
+    remetente = os.environ.get("EMAIL_REMETENTE", "").strip()
+    senha = os.environ.get("EMAIL_SENHA", "").strip()
+    destinatarios_raw = os.environ.get("EMAIL_DESTINATARIOS", "")
+
+    if not remetente or not senha or not destinatarios_raw:
+        raise ValueError("Configure EMAIL_REMETENTE, EMAIL_SENHA e EMAIL_DESTINATARIOS.")
+
     destinatarios = [
         email.strip()
-        for email in os.environ['EMAIL_DESTINATARIOS'].split(',')
+        for email in destinatarios_raw.split(",")
         if email.strip()
     ]
+
+    # Debug rápido para confirmar quem está na lista antes de enviar
+    print("Enviando para:", destinatarios)
 
     hoje = date.today().strftime('%d/%m/%Y')
 
@@ -59,6 +71,7 @@ def enviar_relatorio():
 
     with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
         smtp.login(remetente, senha)
-        smtp.send_message(msg)
+        # Passa explicitamente a lista de destinatários para o servidor SMTP
+        smtp.send_message(msg, from_addr=remetente, to_addrs=destinatarios)
 
     print(f'E-mail enviado com sucesso para {len(destinatarios)} destinatário(s)!')

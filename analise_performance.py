@@ -9,7 +9,7 @@ def percentile(n):
     percentile_.__name__ = 'percentile_{:02.0f}'.format(n*100)
     return percentile_
 
-def mean_arrays(df):
+def _mean_arrays(df):
     arrays_group_df = df.groupby(['sid', 'array'])['valor_s'].agg(
         mean='mean', sem='sem', median='median', q25=percentile(0.25),
         q75=percentile(0.75),
@@ -46,6 +46,14 @@ def mean_arrays(df):
         'Latency_Array_q75': 'latency_q75',
     })
     return df
+
+def tidy_dataframe(df):
+    tidy_df = _mean_arrays(df)
+    # Drop columns that are not needed for the tidy DataFrame; some may not always be present
+    columns_to_drop = ['array', 'indice', 'valor_s', 'tempo_s']
+    tidy_df = tidy_df.drop(columns=columns_to_drop, errors='ignore')
+    tidy_df = tidy_df.drop_duplicates()
+    return tidy_df
 
 def last_five_sessions_ind(df, distribution_values=True):
     OUTPUT_PATH = Path('results') / 'individual_performance'
@@ -283,7 +291,7 @@ if __name__ == '__main__':
     from leitura_abet import ler_abet_folder
     import os
 
-    folder_path = Path(os.environ.get('DROPBOX'))
+    folder_path = Path(os.environ.get('INPUT'))
     print('Lendo folder do Dropbox...')
     print()
 
@@ -291,7 +299,10 @@ if __name__ == '__main__':
     print('Leitura completa. Ajeitando Dataframe')
     print()
 
-    df = mean_arrays(dfs['arrays'])
+    df_tidy = tidy_dataframe(dfs['arrays'])
+    print(df_tidy.columns.values)
+
+    df = _mean_arrays(dfs['arrays'])
     df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
                      'correct_trials', 'irt_mean', 'latency_mean',
                      'irt_sem', 'latency_sem', 'irt_median', 'latency_median',

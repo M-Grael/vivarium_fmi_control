@@ -286,3 +286,4 @@ if __name__ == '__main__':
     evolucao_peso(df, show_plot=True)
     peso_alvo(df, show_plot=True, exclude_last=False)
     individual(df, n = 15, show_plot=True)
+    exportar_excel(df)
