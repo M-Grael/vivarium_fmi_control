@@ -5,20 +5,20 @@ from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 passos_totais = 10
-passo_com_recuo = 10
-prefixo = f"[{passo_com_recuo}/{passos_totais}] "
-recuo = " " * len(prefixo)
 
-largura_terminal = 50
+
+largura_terminal = 60
 
 INPUT_FOLDER = Path(os.environ.get('INPUT'))
+enviar_por_email = False
+
 
 from limpeza import clean_sheet
 from analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
 from enviar_email import enviar_relatorio
 from leitura_abet import ler_abet_folder
 from analise_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
-print(f'[1/{passos_totais}] Importando Dataframe')
+print(f'[1/{passos_totais}] Importando dataframe de saúde')
 
 health_df = clean_sheet()
 
@@ -38,8 +38,13 @@ print(f'[4/{passos_totais}] Peso Alvo')
 peso_alvo(health_df, show_plot=False, exclude_last=False)
 print(f'[5/{passos_totais}] Exportar Excel')
 exportar_excel(health_df)
-print(f'[6/{passos_totais}] Enviando relatório por e-mail')
-enviar_relatorio()
+if enviar_por_email:
+    print(f'[6/{passos_totais}] Enviando relatório por e-mail')
+    enviar_relatorio()
+else:
+    print(f'[6/{passos_totais}] Pulando envio de relatório')
+
+print()
 print(f'Rotina de Saúde Concluída')
 print()
 
@@ -54,10 +59,7 @@ cumulative_rewards(arrays_df)
 print(f'[9/{passos_totais}] Gerando resumo de sessão ')
 session_df = tidy_dataframe(raw_dfs['arrays'])
 
-print(
-    f"{prefixo}Relatório de performance individual das\n"
-    f"{recuo}últimas cinco sessões"
-)
+print(f'[10/{passos_totais}]Relatório de performance individual das últimas cinco sessões')
 
 last_five_sessions_ind(session_df)
 print(''.center(largura_terminal, '='))
