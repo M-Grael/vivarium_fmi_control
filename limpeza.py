@@ -5,7 +5,6 @@ import os
 
 def clean_sheet():
     ID_DA_PLANILHA = os.environ.get('PLANILHA_PESAGEM')
-    print(ID_DA_PLANILHA)
     url_csv = f'https://docs.google.com/spreadsheets/d/{ID_DA_PLANILHA}/export?format=csv'
 
     df_forms = pd.read_csv(url_csv)
