@@ -316,7 +316,7 @@ def cumulative_rewards(df):
                 plt.close(fig)
     
 if __name__ == '__main__':
-    from leitura_abet import ler_abet_folder
+    from src.io.leitura_abet import ler_abet_folder
     import os
 
     folder_path = Path(os.environ.get('INPUT'))
