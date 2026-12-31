@@ -11,11 +11,11 @@ largura_terminal = 60
 INPUT_FOLDER = Path(os.environ.get('INPUT'))
 enviar_por_email = True
 
-from limpeza import clean_sheet
+from limpeza_forms_pesagem import clean_sheet
 from analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
 from enviar_email import enviar_relatorio
 from leitura_abet import ler_abet_folder
-from analise_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
+from analises_descritivas_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
 
 # ==================== RELATÓRIO DE SAÚDE ====================
 print(f'[1/{passos_totais}] Importando dataframe de saúde')

@@ -284,7 +284,7 @@ def individual(df, n, last=7, show_plot=False):
 
 
 if __name__ == '__main__':
-    from limpeza import clean_sheet
+    from limpeza_forms_pesagem import clean_sheet
     df = clean_sheet()
     estabilidade_de_peso(df, show_plot=True)
     evolucao_peso(df, show_plot=True)
