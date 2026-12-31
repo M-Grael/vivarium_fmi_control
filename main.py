@@ -57,9 +57,9 @@ print(f'[8/{passos_totais}] Gerando graficos de frequência acumulada ')
 cumulative_rewards(arrays_df)
 
 print(f'[9/{passos_totais}] Gerando resumo de sessão ')
-session_df = tidy_dataframe(raw_dfs['arrays'])
+session_df, ___ = tidy_dataframe(raw_dfs['arrays'])
 
-print(f'[10/{passos_totais}]Relatório de performance individual das últimas cinco sessões')
+print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
 
 last_five_sessions_ind(session_df)
 print(''.center(largura_terminal, '='))

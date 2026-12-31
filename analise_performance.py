@@ -53,12 +53,18 @@ def _mean_arrays(df):
     return df
 
 def tidy_dataframe(df):
-    tidy_df = _mean_arrays(df)
-    # Drop columns that are not needed for the tidy DataFrame; some may not always be present
+    events_df = df.copy()
+    events_df = _mean_arrays(events_df)
     columns_to_drop = ['array', 'indice', 'valor_s', 'tempo_s']
-    tidy_df = tidy_df.drop(columns=columns_to_drop, errors='ignore')
-    tidy_df = tidy_df.drop_duplicates()
-    return tidy_df
+    session_df = events_df.drop(columns=columns_to_drop, errors='ignore')
+    session_df = session_df.drop_duplicates()
+    
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        with pd.ExcelWriter(OUTPUT_PATH / 'preliminary_data' / 'tidy_dataframe.xlsx') as writer:
+            session_df.to_excel(writer, sheet_name='SESSION SUMMARY', index=False)
+            events_df.to_excel(writer, sheet_name='ARRAYS', index=False)
+
+    return session_df, events_df
 
 def last_five_sessions_ind(df, distribution_values=True):
     measures = (

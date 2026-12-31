@@ -3,7 +3,8 @@ from pathlib import Path
 import pandas as pd
 
 CHAVES = ["sid", "subject", "session", "start", "schedule",
-          "fmi_requirement", "trials", "correct_trials"]
+          "fmi_requirement", "trials", "correct_trials", 
+          "lever_presses"]
 
 
 def _numero(serie):
@@ -39,6 +40,7 @@ def _montar_sessoes(dados, notas, schedules):
     ses["fmi_requirement"] = _valor_final(dados, "FMI_Requirement")
     ses["trials"] = _valor_final(dados, "_Trial_Counter").astype("Int64")
     ses["correct_trials"] = _valor_final(dados, "Correct_Trials").astype("Int64")
+    ses["lever_presses"] = _valor_final(dados, "Lever_Presses").astype("Int64")
 
     # sessão = ordem do sid dentro de cada subject (1, 2, 3...)
     ses = ses.sort_index()
@@ -97,3 +99,6 @@ if __name__ == "__main__":
     for nome, df in dfs.items():
         print(f"\n--- {nome} ---")
         print(df)
+
+    print(dfs["sessoes"][["sid", "subject", "session", "trials", "correct_trials", "lever_presses"]].to_string())
+    print(dfs["arrays"][["sid", "subject", "session", "trials", "correct_trials", "lever_presses"]].columns)
