@@ -1,9 +1,11 @@
 from os.path import join
 from datetime import date
 import pandas as pd
+import os
 
 def clean_sheet():
-    ID_DA_PLANILHA = '1m1PifIJZ2mVyv-Aqw6ntu8zyivUMqOhOP3lAV7WFuwQ'
+    ID_DA_PLANILHA = os.environ.get('PLANILHA_PESAGEM')
+    print(ID_DA_PLANILHA)
     url_csv = f'https://docs.google.com/spreadsheets/d/{ID_DA_PLANILHA}/export?format=csv'
 
     df_forms = pd.read_csv(url_csv)
