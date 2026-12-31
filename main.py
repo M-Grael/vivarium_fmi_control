@@ -6,12 +6,10 @@ import matplotlib
 matplotlib.use('Agg')
 passos_totais = 10
 
-
 largura_terminal = 60
 
 INPUT_FOLDER = Path(os.environ.get('INPUT'))
 enviar_por_email = True
-
 
 from limpeza import clean_sheet
 from analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
@@ -41,11 +39,11 @@ exportar_excel(health_df)
 
 if enviar_por_email:
     email_question = input(f'[6/{passos_totais}] Deseja enviar relatório de saúde por e-mail [Y/n]? ')
-    if email_question.lower() == 'y':
-        print(f'[6/{passos_totais}] Enviando relatório por e-mail')
+    if email_question.lower() in ['y', 'yes', 'sim', 's', 'por favor', 'pfvr']:
+        print(f'Enviando relatório por e-mail')
         enviar_relatorio()
     else:
-        print(f'[6/{passos_totais}] Pulando envio de relatório')
+        print(f'Pulando envio de relatório')
 else:
     print(f'[6/{passos_totais}] Pulando envio de relatório')
 
@@ -63,12 +61,12 @@ print(f'[8/{passos_totais}] Gerando graficos de frequência acumulada ')
 cumulative_rewards(arrays_df)
 
 excel_resumo = input(f'[9/{passos_totais}] Exportar o excel com o resumo de sessão [Y/n]?\nAVISO: Pode levar algum tempo.\n')
-if excel_resumo.lower() == 'y':
-    print(f'[9/{passos_totais}] Exportando resumo de sessão')
+if excel_resumo.lower() in ['y', 'yes', 'sim', 's', 'por favor', 'pfvr']:
+    print(f'Exportando resumo de sessão')
     session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=True)
 else:
     session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=False)
-    print(f'[9/{passos_totais}] Pulando envio de resumo')
+    print(f'Pulando envio de resumo')
 
 print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
 last_five_sessions_ind(session_df)

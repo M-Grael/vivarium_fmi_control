@@ -4,7 +4,7 @@ from datetime import date
 from email.message import EmailMessage
 from pathlib import Path
 
-PATH_RESULTS = Path(r'results\health_report')
+PATH_RESULTS = Path(os.environ['OUTPUT_LOCAL']) / 'health_control'
 
 ARQUIVOS = [
     'diferenca_estabilidade.png',
