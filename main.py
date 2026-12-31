@@ -22,8 +22,8 @@ from analise_performance import cumulative_rewards, last_five_sessions_ind, tidy
 # ==================== RELATÓRIO DE SAÚDE ====================
 print(f'[1/{passos_totais}] Importando dataframe de saúde')
 health_df = clean_sheet()
+
 print(health_df.tail())
-print(health_df.info())
 
 print()
 print(f'Importação Concluída!')
