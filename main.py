@@ -18,10 +18,10 @@ from analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, expor
 from enviar_email import enviar_relatorio
 from leitura_abet import ler_abet_folder
 from analise_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
+
+# ==================== RELATÓRIO DE SAÚDE ====================
 print(f'[1/{passos_totais}] Importando dataframe de saúde')
-
 health_df = clean_sheet()
-
 print(health_df.tail())
 print(health_df.info())
 
@@ -48,6 +48,7 @@ print()
 print(f'Rotina de Saúde Concluída')
 print()
 
+# ================= RELATÓRIO DE PERFORMANCE =================
 print(' RELATÓRIO DE PERFORMANCE '.center(largura_terminal, '='))
 print(f'[7/{passos_totais}] Lendo dados de input')
 raw_dfs = ler_abet_folder(INPUT_FOLDER)
@@ -56,7 +57,7 @@ arrays_df = raw_dfs['arrays']
 print(f'[8/{passos_totais}] Gerando graficos de frequência acumulada ')
 cumulative_rewards(arrays_df)
 
-print(f'[9/{passos_totais}] Gerando resumo de sessão ')
+print(f'[9/{passos_totais}] Exportando resumo de sessão')
 session_df, ___ = tidy_dataframe(raw_dfs['arrays'])
 
 print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
