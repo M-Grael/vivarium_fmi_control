@@ -9,12 +9,20 @@ passos_totais = 10
 largura_terminal = 60
 
 INPUT_FOLDER = Path(os.environ.get('INPUT'))
-enviar_por_email = True
+
+# ==================== CONFIGURAÇÕES ====================
+RODAR_SAUDE = True
+ENVIAR_EMAIL = False
+
+RODAR_PERFORMANCE = True
+EXPORTAR_EXCEL_RESUMO = False 
+# =======================================================
 
 from src.io.limpeza_forms_pesagem import clean_sheet
 from src.analysis.analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
 from src.notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
+from src.io.exportar_tidy_table import exportar_tidy_table
 from src.analysis.analises_descritivas_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
 
 # ==================== RELATÓRIO DE SAÚDE ====================
@@ -37,7 +45,7 @@ peso_alvo(health_df, show_plot=False, exclude_last=False)
 print(f'[5/{passos_totais}] Exportar Excel')
 exportar_excel(health_df)
 
-if enviar_por_email:
+if ENVIAR_EMAIL:
     email_question = input(f'[6/{passos_totais}] Deseja enviar relatório de saúde por e-mail [Y/n]? ')
     if email_question.lower() in ['y', 'yes', 'sim', 's', 'por favor', 'pfvr']:
         print(f'Enviando relatório por e-mail')
@@ -60,12 +68,16 @@ arrays_df = raw_dfs['arrays']
 print(f'[8/{passos_totais}] Gerando graficos de frequência acumulada ')
 cumulative_rewards(arrays_df)
 
-excel_resumo = input(f'[9/{passos_totais}] Exportar o excel com o resumo de sessão [Y/n]?\nAVISO: Pode levar algum tempo.\n')
-if excel_resumo.lower() in ['y', 'yes', 'sim', 's', 'por favor', 'pfvr']:
-    print(f'Exportando resumo de sessão')
-    session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=True)
+session_df, events_df = tidy_dataframe(raw_dfs['arrays'])
+
+if EXPORTAR_EXCEL_RESUMO:
+    excel_resumo = input(f'[9/{passos_totais}] Exportar o excel com o resumo de sessão [Y/n]?\nAVISO: Pode levar algum tempo.\n')
+    if excel_resumo.lower() in ['y', 'yes', 'sim', 's', 'por favor', 'pfvr']:
+        print(f'Exportando resumo de sessão')
+        exportar_tidy_table(session_df=session_df, events_df=events_df)
+    else:
+        print(f'Pulando envio de resumo')
 else:
-    session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=False)
     print(f'Pulando envio de resumo')
 
 print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
