@@ -13,7 +13,7 @@ enviar_por_email = True
 
 from src.io.limpeza_forms_pesagem import clean_sheet
 from src.analysis.analises_saude import estabilidade_de_peso, evolucao_peso, peso_alvo, exportar_excel
-from enviar_email import enviar_relatorio
+from notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
 from src.analysis.analises_descritivas_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
 
