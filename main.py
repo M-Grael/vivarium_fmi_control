@@ -1,4 +1,4 @@
-print('Inicializando rotina de análises...')
+print('Iniciando rotina de análises...')
 
 import os
 from pathlib import Path
@@ -10,7 +10,7 @@ passos_totais = 10
 largura_terminal = 60
 
 INPUT_FOLDER = Path(os.environ.get('INPUT'))
-enviar_por_email = False
+enviar_por_email = True
 
 
 from limpeza import clean_sheet
@@ -38,9 +38,14 @@ print(f'[4/{passos_totais}] Peso Alvo')
 peso_alvo(health_df, show_plot=False, exclude_last=False)
 print(f'[5/{passos_totais}] Exportar Excel')
 exportar_excel(health_df)
+
 if enviar_por_email:
-    print(f'[6/{passos_totais}] Enviando relatório por e-mail')
-    enviar_relatorio()
+    email_question = input(f'[6/{passos_totais}] Deseja enviar relatório de saúde por e-mail [Y/n]? ')
+    if email_question.lower() == 'y':
+        print(f'[6/{passos_totais}] Enviando relatório por e-mail')
+        enviar_relatorio()
+    else:
+        print(f'[6/{passos_totais}] Pulando envio de relatório')
 else:
     print(f'[6/{passos_totais}] Pulando envio de relatório')
 
@@ -57,13 +62,18 @@ arrays_df = raw_dfs['arrays']
 print(f'[8/{passos_totais}] Gerando graficos de frequência acumulada ')
 cumulative_rewards(arrays_df)
 
-print(f'[9/{passos_totais}] Exportando resumo de sessão')
-session_df, ___ = tidy_dataframe(raw_dfs['arrays'])
+excel_resumo = input(f'[9/{passos_totais}] Exportar o excel com o resumo de sessão [Y/n]?\nAVISO: Pode levar algum tempo.\n')
+if excel_resumo.lower() == 'y':
+    print(f'[9/{passos_totais}] Exportando resumo de sessão')
+    session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=True)
+else:
+    session_df, ___ = tidy_dataframe(raw_dfs['arrays'], exportar_excel=False)
+    print(f'[9/{passos_totais}] Pulando envio de resumo')
 
 print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
-
 last_five_sessions_ind(session_df)
 print(''.center(largura_terminal, '='))
+
 print()
 print('Rotina Concluída')
 print()
