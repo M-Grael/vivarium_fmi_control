@@ -5,7 +5,7 @@ O projeto tem como objetivo facilitar o gerenciamento de laboratório durante a 
 Automatização de relatórios de saúde de ratos no biotério do laboratório de psicologia da UNESP Bauru. Os responsáveis pelos animais preenchem um formulário do Google diário com informações de peso e saúde para cada animal. O algoritmo limpa os dados do formulário, realiza análises e envia para os cuidadores e supervisores que trabalham no laboratório quando solicitado. 
 
 ## Análises de performance
-Automatização das análises de performance do projeto. As sessões são conduzidas em uma caixa operante da marca Lafayette (ABET II). Após o final da sessão, os dados são exportados para uma pasta Dropbox. O algoritmo automatiza a limpeza das sessões, manipulação dos dados e análises estatisiticas. Objetiva-se aumentar a reduzir erros manuais e padronizar as análises diárias durante a condução do experimento. 
+Automatização das análises de performance do projeto. As sessões são conduzidas em uma caixa operante da marca Lafayette (ABET II). Após o final da sessão, os dados são exportados para uma pasta Dropbox. O algoritmo automatiza a limpeza das sessões, manipulação dos dados e análises estatisiticas. Objetiva-se reduzir erros manuais e padronizar as análises diárias durante a condução do experimento. 
 
 _Esse projeto está sendo realizado com o apoio da Fundação de Amparo à Pesquisa do Estado de São Paulo (FAPESP). Nº de processo: 2023/14458-0_
 
