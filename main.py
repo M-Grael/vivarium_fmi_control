@@ -23,7 +23,7 @@ from src.analysis.analises_saude import estabilidade_de_peso, evolucao_peso, pes
 from src.notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
 from src.io.exportar_tidy_table import exportar_tidy_table
-from src.analysis.analises_descritivas_performance import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
+from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
 
 # ==================== RELATÓRIO DE SAÚDE ====================
 print(f'[1/{passos_totais}] Importando dataframe de saúde')

@@ -3,54 +3,12 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import numpy as np
 import os
+from src.utils.array_measures import _mean_arrays
 
 OUTPUT_LOCAL = Path(os.environ.get('OUTPUT_LOCAL'))
 OUTPUT_DRIVE = Path(os.environ.get('OUTPUT_DRIVE'))
 OUTPUTS_PATHS = [OUTPUT_LOCAL, OUTPUT_DRIVE]
 
-def percentile(n):
-    def percentile_(x):
-        return x.quantile(n)
-    percentile_.__name__ = 'percentile_{:02.0f}'.format(n*100)
-    return percentile_
-
-def _mean_arrays(df):
-    arrays_group_df = df.groupby(['sid', 'array'])['valor_s'].agg(
-        mean='mean', sem='sem', median='median', q25=percentile(0.25),
-        q75=percentile(0.75),
-    ).reset_index()
-
-    arrays_mean = arrays_group_df.pivot_table(columns='array', index='sid', values='mean')
-    arrays_sem = arrays_group_df.pivot_table(columns='array', index='sid', values='sem')
-    arrays_median = arrays_group_df.pivot_table(columns='array', index='sid', values='median')
-    arrays_q25 = arrays_group_df.pivot_table(columns='array', index='sid', values='q25')
-    arrays_q75 = arrays_group_df.pivot_table(columns='array', index='sid', values='q75')
-
-    arrays_sem = arrays_sem.rename(columns=lambda column: f'{column}_sem')
-    arrays_median = arrays_median.rename(columns=lambda column: f'{column}_median')
-    arrays_q25 = arrays_q25.rename(columns=lambda column: f'{column}_q25')
-    arrays_q75 = arrays_q75.rename(columns=lambda column: f'{column}_q75')
-
-    arrays_pivot = pd.merge(arrays_mean, arrays_sem, on='sid')
-    arrays_pivot = pd.merge(arrays_pivot, arrays_median, on='sid')
-    arrays_pivot = pd.merge(arrays_pivot, arrays_q25, on='sid')
-    arrays_pivot = pd.merge(arrays_pivot, arrays_q75, on='sid')
-
-
-    df = pd.merge(df, arrays_pivot, on='sid')
-    df = df.rename(columns={
-        'IRT_Array': 'irt_mean',
-        'Latency_Array': 'latency_mean',
-        'IRT_Array_sem': 'irt_sem',
-        'Latency_Array_sem': 'latency_sem',
-        'IRT_Array_median': 'irt_median',
-        'Latency_Array_median': 'latency_median',
-        'IRT_Array_q25': 'irt_q25',
-        'Latency_Array_q25': 'latency_q25',
-        'IRT_Array_q75': 'irt_q75',
-        'Latency_Array_q75': 'latency_q75',
-    })
-    return df
 
 def tidy_dataframe(df):
     events_df = df.copy()
@@ -146,33 +104,6 @@ def last_five_sessions_ind(df, distribution_values=True):
 
         plt.close(fig)
 
-def temporal_regulation_draft(irts, T):
-    import pymc as pm
-    import arviz as az
-
-    with pm.Model() as model:
-        # Priors interpretáveis (média centrada em T e desvio padrão positivo)
-        mu = pm.TruncatedNormal("mu", mu=T, sigma=T * 0.5, lower=0.0)
-        sigma = pm.HalfNormal("sigma", sigma=3.0)
-        
-        # Verossimilhança (Gamma é sempre > 0, ideal para IRTs)
-        x_ms = pm.Gamma("x_ms", mu=mu, sigma=sigma, observed=irts)
-        
-        # Amostragem
-        idata = pm.sample(draws=1000, tune=1000, chains=2, random_seed=42)
-
-    # 1. Imprime o sumário no terminal
-    summary = az.summary(idata, var_names=["mu", "sigma"])
-    print("\n--- Sumário da Posterior ---")
-    print(summary)
-
-    # 2. Plota e exibe a janela do gráfico
-    az.plot_posterior(idata, var_names=["mu", "sigma"], ref_val={"mu": [{"ref_val": T}]})
-    plt.tight_layout()
-    plt.show()
-
-    return model, idata
-    
 def cumulative_rewards(df):
     df = df[['sid', 'subject', 'session', 'fmi_requirement',
              'array', 'indice', 'valor_s', 'tempo_s']].copy()
@@ -294,26 +225,6 @@ def cumulative_rewards(df):
                 fig.savefig(fig_path)
                 plt.close(fig)
 
-def training_stability(df):
-    return df
+
 if __name__ == '__main__':
-    from src.io.leitura_abet import ler_abet_folder
-    import os
-
-    folder_path = Path(os.environ.get('INPUT'))
-    print('Lendo folder do Dropbox...')
     print()
-
-    dfs = ler_abet_folder(folder_path)
-    print('Leitura completa. Ajeitando Dataframe')
-    print()
-
-    df = _mean_arrays(dfs['arrays'])
-    df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
-                     'correct_trials', 'irt_mean', 'latency_mean',
-                     'irt_sem', 'latency_sem', 'irt_median', 'latency_median',
-                     'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75']]
-
-    df_session.to_csv(r'notebooks\test_df.csv', index=False)
-
-    
