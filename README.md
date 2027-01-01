@@ -10,7 +10,7 @@ Automatização das análises de performance do projeto. As sessões são conduz
 _Esse projeto está sendo realizado com o apoio da Fundação de Amparo à Pesquisa do Estado de São Paulo (FAPESP). Nº de processo: 2023/14458-0_
 
 ## Status do Projeto
-**Em andamento** ![65%](https://geps.dev/progress/85?barColor=32a852)
+**Em andamento** ![65%](https://geps.dev/progress/65?barColor=32a852)
 
 ## Para fazer
 Saúde dos animais
