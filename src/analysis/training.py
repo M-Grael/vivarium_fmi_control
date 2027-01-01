@@ -1,8 +1,12 @@
 import matplotlib.pyplot as plt
 
-def irts_during_training(df):
+def _filter_requirement(df):
     df['fmi_requirement'] = df['fmi_requirement'].astype('int64')
     df = df[df['fmi_requirement'] == 6].copy()
+    return df
+
+def irts_during_training(df):
+    df = _filter_requirement(df)
     df = df[df['array'] == 'IRT_Array']
     df = df.sort_values(by=['sid', 'indice']).reset_index(drop=True)
     df = df[['sid', 'subject', 'session', 'valor_s']]
@@ -10,6 +14,7 @@ def irts_during_training(df):
 
     fig, ax = plt.subplots(1, 1, figsize=(5, 5))
     ax.scatter(df['irt_idx'], df['valor_s'])
+    
 
 def temporal_regulation_draft(irts, T):
     import pymc as pm

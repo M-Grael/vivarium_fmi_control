@@ -104,6 +104,41 @@ def last_five_sessions_ind(df, distribution_values=True):
 
         plt.close(fig)
 
+def pre_training_progress(df):
+    progress_df = df[['subject', 'session', 'fmi_requirement']].drop_duplicates()
+
+    group_progress_mean = progress_df.groupby('session')['fmi_requirement'].mean().reset_index(name='mean')
+
+    fig, ax = plt.subplots(1, 1, figsize=(6, 4))
+    
+    for i, subject in enumerate(progress_df['subject'].unique(), start=1):
+        ind_progress_df = progress_df[progress_df['subject'] == subject]
+        ax.plot(
+            ind_progress_df['session'],
+            ind_progress_df['fmi_requirement'],
+            color='gray',
+            alpha=0.2,
+            label='individual' if i == 1 else '_nolegend_',
+        )
+
+    ax.plot(group_progress_mean['session'], group_progress_mean['mean'], color='black', linewidth=3, label='grouped mean')
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+    ax.set_ylabel('FMI Requirement')
+    ax.set_xlabel('Session')
+
+    ax.set_xlim(left=0)
+    ax.set_ylim((0, 6))
+    
+    fig.legend(loc='upper center', ncols=2, frameon=False)
+
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        OUTPUT_PATH = OUTPUT_PATH / 'pre_training_progress'
+        OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
+        plt.savefig(OUTPUT_PATH / 'PANEL_pre_training_progress.png', dpi=400)
+
 def cumulative_rewards(df):
     df = df[['sid', 'subject', 'session', 'fmi_requirement',
              'array', 'indice', 'valor_s', 'tempo_s']].copy()
@@ -227,4 +262,12 @@ def cumulative_rewards(df):
 
 
 if __name__ == '__main__':
-    print()
+    import os
+    from src.io.leitura_abet import ler_abet_folder
+
+    INPUT_FOLDER = os.environ.get('INPUT')
+
+    raw_dfs = ler_abet_folder(INPUT_FOLDER)
+    arrays_df = raw_dfs['arrays']
+
+    pre_training_progress(df=arrays_df)

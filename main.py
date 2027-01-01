@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
-passos_totais = 10
+passos_totais = 11
 
 largura_terminal = 60
 
@@ -12,7 +12,7 @@ INPUT_FOLDER = Path(os.environ.get('INPUT'))
 
 # ==================== CONFIGURAÇÕES ====================
 RODAR_SAUDE = True
-ENVIAR_EMAIL = False
+ENVIAR_EMAIL = True
 
 RODAR_PERFORMANCE = True
 EXPORTAR_EXCEL_RESUMO = False 
@@ -23,7 +23,7 @@ from src.analysis.analises_saude import estabilidade_de_peso, evolucao_peso, pes
 from src.notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
 from src.io.exportar_tidy_table import exportar_tidy_table
-from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, tidy_dataframe
+from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, tidy_dataframe, pre_training_progress
 
 # ==================== RELATÓRIO DE SAÚDE ====================
 print(f'[1/{passos_totais}] Importando dataframe de saúde')
@@ -78,10 +78,14 @@ if EXPORTAR_EXCEL_RESUMO:
     else:
         print(f'Pulando envio de resumo')
 else:
-    print(f'Pulando envio de resumo')
+    print(f'[9/{passos_totais}] Pulando envio de resumo')
 
 print(f'[10/{passos_totais}] Relatório de performance individual das últimas cinco sessões')
 last_five_sessions_ind(session_df)
+
+print(f'[11/{passos_totais}] Painel de progresso no pré-treino')
+pre_training_progress(arrays_df)
+
 print(''.center(largura_terminal, '='))
 
 print()
