@@ -293,7 +293,9 @@ def cumulative_rewards(df):
                 fig.tight_layout(rect=[0, 0.06, 1, 0.95])
                 fig.savefig(fig_path)
                 plt.close(fig)
-    
+
+def training_stability(df):
+    return df
 if __name__ == '__main__':
     from src.io.leitura_abet import ler_abet_folder
     import os
@@ -306,27 +308,12 @@ if __name__ == '__main__':
     print('Leitura completa. Ajeitando Dataframe')
     print()
 
-    df_tidy = tidy_dataframe(dfs['arrays'])
-    print(df_tidy.columns.values)
-
     df = _mean_arrays(dfs['arrays'])
     df_session = df[['sid', 'subject', 'session', 'fmi_requirement', 'trials',
                      'correct_trials', 'irt_mean', 'latency_mean',
                      'irt_sem', 'latency_sem', 'irt_median', 'latency_median',
-                     'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75',]].drop_duplicates()
+                     'irt_q25', 'irt_q75', 'latency_q25', 'latency_q75']]
 
-    print('Criando graficos de performances individuais para as últimas 5 sessões')
-    print()
-    last_five_sessions_ind(df_session, distribution_values=True)
+    df_session.to_csv(r'notebooks\test_df.csv', index=False)
 
-    print('Criando graficos individuais de frequência acumalada')
-    print()
-    cumulative_rewards(df)
-
-    print('Rotina Concluída!')
-
-
-    # gamma_df = df[df['fmi_requirement'] == 2]
-    # filter_df = gamma_df[['sid', 'array', 'valor_s']]
-    # filter_df = gamma_df[(gamma_df['sid'] == 53) & (gamma_df['array'] == 'IRT_Array')]
-    # temporal_regulation_draft(filter_df['valor_s'].to_list(), 2)
+    
