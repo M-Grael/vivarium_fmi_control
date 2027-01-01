@@ -37,4 +37,6 @@ def temporal_regulation_draft(irts, T):
     plt.show()
 
     return model, idata
-    
+
+if __name__ == '__main__':
+    print('abacate')
