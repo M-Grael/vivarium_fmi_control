@@ -1,6 +1,4 @@
 from config import *
-import matplotlib
-matplotlib.use('Agg')
 passos_totais = 12
 
 largura_terminal = 60
