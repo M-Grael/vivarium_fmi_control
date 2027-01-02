@@ -1,5 +1,5 @@
 from config import *
-from src.utils.array_measures import _mean_arrays
+from src.utils.data_handling import _mean_arrays
 
 def last_five_sessions_ind(df, distribution_values=True):
     measures = (

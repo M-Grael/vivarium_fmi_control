@@ -17,7 +17,7 @@ from src.notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
 from src.io.exportar_tidy_table import exportar_tidy_table
 from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, pre_training_progress
-from src.utils.array_measures import tidy_dataframe
+from src.utils.data_handling import tidy_dataframe
 from src.analysis.training import irts_during_training
 
 def main():
