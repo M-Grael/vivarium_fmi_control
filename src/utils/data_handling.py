@@ -1,5 +1,12 @@
 import pandas as pd
 
+def _filter_requirement(df, requirement=6):
+    df['fmi_requirement'] = df['fmi_requirement'].astype('int64')
+    df = df[df['fmi_requirement'] == requirement].copy()
+    return df
+
+
+
 def percentile(n):
     def percentile_(x):
         return x.quantile(n)
@@ -53,3 +60,4 @@ def tidy_dataframe(df):
     session_df = session_df.drop_duplicates()
 
     return session_df, events_df
+

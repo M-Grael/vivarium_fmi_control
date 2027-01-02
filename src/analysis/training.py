@@ -1,14 +1,10 @@
 from config import *
-
-def _filter_requirement(df):
-    df['fmi_requirement'] = df['fmi_requirement'].astype('int64')
-    df = df[df['fmi_requirement'] == 6].copy()
-    return df
-
+from src.utils.data_handling import _filter_requirement
+ 
 def training_stabilty(array_df):
     df = array_df.copy()
     df = _filter_requirement(df)
-    print(df)
+    print(df.columns.values)
 
 def irts_during_training(df):
     df = _filter_requirement(df)
