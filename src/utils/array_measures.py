@@ -44,3 +44,12 @@ def _mean_arrays(df):
         'Latency_Array_q75': 'latency_q75',
     })
     return df
+
+def tidy_dataframe(df):
+    events_df = df.copy()
+    events_df = _mean_arrays(events_df)
+    columns_to_drop = ['array', 'indice', 'valor_s', 'tempo_s']
+    session_df = events_df.drop(columns=columns_to_drop, errors='ignore')
+    session_df = session_df.drop_duplicates()
+
+    return session_df, events_df

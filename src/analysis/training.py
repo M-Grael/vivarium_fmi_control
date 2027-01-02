@@ -5,6 +5,11 @@ def _filter_requirement(df):
     df = df[df['fmi_requirement'] == 6].copy()
     return df
 
+def training_stabilty(array_df):
+    df = array_df.copy()
+    df = _filter_requirement(df)
+    print(df)
+
 def irts_during_training(df):
     df = _filter_requirement(df)
     df = df[df['array'] == 'IRT_Array']
@@ -22,7 +27,7 @@ def irts_during_training(df):
     ax.spines['right'].set_visible(False)
 
     ax.set_ylabel('IRT duration')
-    ax.set_ylabel('IRT index')
+    ax.set_xlabel('IRT index')
     
     fig.tight_layout()
     for OUTPUT_PATH in OUTPUTS_PATHS:
@@ -62,4 +67,4 @@ if __name__ == '__main__':
     from src.io.leitura_abet import ler_abet_folder
     dfs = ler_abet_folder(INPUT_FOLDER)
     df = dfs['arrays']
-    print(df)
+    training_stabilty(df)
