@@ -12,7 +12,7 @@ INPUT_FOLDER = Path(os.environ.get('INPUT'))
 
 # ==================== CONFIGURAÇÕES ====================
 RODAR_SAUDE = True
-ENVIAR_EMAIL = True
+ENVIAR_EMAIL = False
 
 RODAR_PERFORMANCE = True
 EXPORTAR_EXCEL_RESUMO = False 

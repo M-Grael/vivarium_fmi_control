@@ -116,12 +116,11 @@ def pre_training_progress(df):
         ax.plot(
             ind_progress_df['session'],
             ind_progress_df['fmi_requirement'],
-            color='gray',
-            alpha=0.2,
-            label='individual' if i == 1 else '_nolegend_',
+            color="#D4D4D4",
+            label='Individual' if i == 1 else '_nolegend_',
         )
 
-    ax.plot(group_progress_mean['session'], group_progress_mean['mean'], color='black', linewidth=3, label='grouped mean')
+    ax.plot(group_progress_mean['session'], group_progress_mean['mean'], color='black', linewidth=3, label='Mean')
 
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
@@ -129,8 +128,13 @@ def pre_training_progress(df):
     ax.set_ylabel('FMI Requirement')
     ax.set_xlabel('Session')
 
-    ax.set_xlim(left=0)
+    ax.set_xlim(left=0.5)
     ax.set_ylim((0, 6))
+
+    x_right_lim = group_progress_mean['session'].max()
+    if x_right_lim % 2 == 0:
+        ax.set_xticks(range(1, x_right_lim + 1, 2))
+    else: ax.set_xticks(range(1, x_right_lim, 2))
     
     fig.legend(loc='upper center', ncols=2, frameon=False)
 

@@ -14,7 +14,7 @@ def irts_during_training(df):
 
     fig, ax = plt.subplots(1, 1, figsize=(5, 5))
     ax.scatter(df['irt_idx'], df['valor_s'])
-    
+
 
 def temporal_regulation_draft(irts, T):
     import pymc as pm
