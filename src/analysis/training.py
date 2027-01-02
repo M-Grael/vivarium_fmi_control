@@ -16,12 +16,13 @@ def irts_during_training(df):
     ax.scatter(df['irt_idx'], df['valor_s'], color="#FFFFFF00", edgecolors='black', alpha=0.3)
 
     ax.set_ylim(0, 18)
-    ax.set_xlim(left=0.5)
+    ax.set_xlim(left=0)
     
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
 
-
+    ax.set_ylabel('IRT duration')
+    ax.set_ylabel('IRT index')
     
     fig.tight_layout()
     for OUTPUT_PATH in OUTPUTS_PATHS:
@@ -58,4 +59,7 @@ def temporal_regulation_draft(irts, T):
     return model, idata
 
 if __name__ == '__main__':
-    print('abacate')
+    from src.io.leitura_abet import ler_abet_folder
+    dfs = ler_abet_folder(INPUT_FOLDER)
+    df = dfs['arrays']
+    print(df)
