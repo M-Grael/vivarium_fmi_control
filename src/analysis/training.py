@@ -1,4 +1,4 @@
-import matplotlib.pyplot as plt
+from config import *
 
 def _filter_requirement(df):
     df['fmi_requirement'] = df['fmi_requirement'].astype('int64')
@@ -13,8 +13,22 @@ def irts_during_training(df):
     df['irt_idx'] = df.groupby('subject').cumcount() + 1
 
     fig, ax = plt.subplots(1, 1, figsize=(5, 5))
-    ax.scatter(df['irt_idx'], df['valor_s'])
+    ax.scatter(df['irt_idx'], df['valor_s'], color="#FFFFFF00", edgecolors='black', alpha=0.3)
 
+    ax.set_ylim(0, 18)
+    ax.set_xlim(left=0.5)
+    
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+
+    
+    fig.tight_layout()
+    for OUTPUT_PATH in OUTPUTS_PATHS:
+        OUTPUT_PATH = OUTPUT_PATH / 'training_secondary_analysis'
+        OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
+        plt.savefig(OUTPUT_PATH / 'ordered_training_irts.jpeg', dpi=400)
+    plt.close(fig)
 
 def temporal_regulation_draft(irts, T):
     import pymc as pm

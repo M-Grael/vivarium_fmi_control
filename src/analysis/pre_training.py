@@ -1,23 +1,5 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-from pathlib import Path
-import numpy as np
-import os
+from config import *
 from src.utils.array_measures import _mean_arrays
-
-OUTPUT_LOCAL = Path(os.environ.get('OUTPUT_LOCAL'))
-OUTPUT_DRIVE = Path(os.environ.get('OUTPUT_DRIVE'))
-OUTPUTS_PATHS = [OUTPUT_LOCAL, OUTPUT_DRIVE]
-
-
-def tidy_dataframe(df):
-    events_df = df.copy()
-    events_df = _mean_arrays(events_df)
-    columns_to_drop = ['array', 'indice', 'valor_s', 'tempo_s']
-    session_df = events_df.drop(columns=columns_to_drop, errors='ignore')
-    session_df = session_df.drop_duplicates()
-
-    return session_df, events_df
 
 def last_five_sessions_ind(df, distribution_values=True):
     measures = (
@@ -142,6 +124,7 @@ def pre_training_progress(df):
         OUTPUT_PATH = OUTPUT_PATH / 'pre_training_progress'
         OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
         plt.savefig(OUTPUT_PATH / 'PANEL_pre_training_progress.png', dpi=400)
+    plt.close(fig)
 
 def cumulative_rewards(df):
     df = df[['sid', 'subject', 'session', 'fmi_requirement',

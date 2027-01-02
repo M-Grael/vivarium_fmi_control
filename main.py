@@ -1,12 +1,9 @@
-import os
-from pathlib import Path
+from config import *
 import matplotlib
 matplotlib.use('Agg')
-passos_totais = 11
+passos_totais = 12
 
 largura_terminal = 60
-
-INPUT_FOLDER = Path(os.environ.get('INPUT'))
 
 # ==================== CONFIGURAÇÕES ====================
 RODAR_SAUDE = True
@@ -21,7 +18,9 @@ from src.analysis.analises_saude import estabilidade_de_peso, evolucao_peso, pes
 from src.notifications.enviar_email import enviar_relatorio
 from src.io.leitura_abet import ler_abet_folder
 from src.io.exportar_tidy_table import exportar_tidy_table
-from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, tidy_dataframe, pre_training_progress
+from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, pre_training_progress
+from src.analysis.session_summary import tidy_dataframe
+from src.analysis.training import irts_during_training
 
 def main():
     print('Iniciando rotina de análises...')
@@ -86,6 +85,9 @@ def main():
 
     print(f'[11/{passos_totais}] Painel de progresso no pré-treino')
     pre_training_progress(arrays_df)
+
+    print(f'[12/{passos_totais}] IRTs ordenandos durante o treino')
+    irts_during_training(arrays_df)
 
     print(''.center(largura_terminal, '='))
 
