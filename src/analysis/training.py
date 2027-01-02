@@ -1,10 +1,16 @@
 from config import *
-from src.utils.data_handling import _filter_requirement
- 
-def training_stabilty(array_df):
+from src.utils.data_handling import _filter_requirement, _descriptive_measures_arrays
+
+def training_stability(array_df):
     df = array_df.copy()
     df = _filter_requirement(df)
-    print(df.columns.values)
+    training_df = df[['sid', 'subject', 'session', 'trials', 
+                        'correct_trials', 'lever_presses', 'array', 
+                        'indice', 'valor_s', 'tempo_s']].copy()
+    
+    training_df = _descriptive_measures_arrays(training_df).reset_index(drop=True)
+    print(training_df.head())
+    
 
 def irts_during_training(df):
     df = _filter_requirement(df)
@@ -63,4 +69,4 @@ if __name__ == '__main__':
     from src.io.leitura_abet import ler_abet_folder
     dfs = ler_abet_folder(INPUT_FOLDER)
     df = dfs['arrays']
-    training_stabilty(df)
+    training_stability(df)
