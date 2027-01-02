@@ -1,5 +1,3 @@
-print('Iniciando rotina de análises...')
-
 import os
 from pathlib import Path
 import matplotlib
@@ -26,6 +24,8 @@ from src.io.exportar_tidy_table import exportar_tidy_table
 from src.analysis.pre_training import cumulative_rewards, last_five_sessions_ind, tidy_dataframe, pre_training_progress
 
 def main():
+    print('Iniciando rotina de análises...')
+    
     # ==================== RELATÓRIO DE SAÚDE ====================
     print(f'[1/{passos_totais}] Importando dataframe de saúde')
     health_df = clean_sheet()
